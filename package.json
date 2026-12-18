@@ -8,22 +8,22 @@
   },
   "workspaces": [
     "packages/*",
-    "apps/*"
+    "blockchain/*",
+    "backend",
+    "frontend"
   ],
   "scripts": {
-    "dev": "tsc -b packages/chain && node --env-file-if-exists=.env scripts/run.mjs dev",
+    "dev": "tsc -b packages/protocol blockchain/vara && node --env-file-if-exists=.env scripts/run.mjs dev",
     "typecheck": "tsc -b && tsc -p tsconfig.test.json",
-    "test": "tsc -b packages/protocol packages/chain && tsx --test packages/*/test/*.test.ts apps/*/test/*.test.ts",
+    "test": "tsc -b packages/protocol blockchain/vara && tsx --test packages/*/test/*.test.ts blockchain/*/test/*.test.ts frontend/test/*.test.ts backend/test/*.test.ts",
     "build": "npm run typecheck && npm run build -w @myaiworld/web",
     "start": "node --env-file-if-exists=.env scripts/run.mjs start",
     "check": "npm run build && npm test",
-    "vara:local": "tsc -b packages/chain && node --env-file-if-exists=.env scripts/run.mjs smoke",
-    "vara:install": "node scripts/gear.mjs",
-    "vara:node": "tsc -b packages/chain && node --env-file-if-exists=.env scripts/run.mjs node"
+    "vara:local": "tsc -b packages/protocol blockchain/vara && node --env-file-if-exists=.env scripts/run.mjs smoke",
+    "vara:install": "node blockchain/vara/scripts/gear.mjs",
+    "vara:node": "tsc -b packages/protocol blockchain/vara && node --env-file-if-exists=.env scripts/run.mjs node"
   },
   "devDependencies": {
-    "@polkadot/api": "17.0.2",
-    "@polkadot/util-crypto": "14.0.3",
     "@types/node": "^24.0.0",
     "concurrently": "^10.0.0",
     "prettier": "^3.6.0",

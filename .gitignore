@@ -12,8 +12,8 @@ coverage/
 .idea/
 
 # Local wallet recovery phrases
-/mnemonic-seed.txt
-/mnemonic-seed.txt.*
+mnemonic-seed.txt
+mnemonic-seed.txt.*
 
-# Private Vara devnet installation, chain database and node keys
-/.local/vara/
+# Local runtime state and developer secrets stay inside each component
+.local/

@@ -1,5 +1,14 @@
 {
   "extends": "./tsconfig.base.json",
-  "compilerOptions": { "composite": false, "noEmit": true },
-  "include": ["apps/*/test/**/*.ts", "packages/*/test/**/*.ts", "apps/web/vite.config.ts"]
+  "compilerOptions": {
+    "composite": false,
+    "noEmit": true
+  },
+  "include": [
+    "packages/protocol/test/**/*.ts",
+    "blockchain/vara/test/**/*.ts",
+    "backend/test/**/*.ts",
+    "frontend/test/**/*.ts",
+    "frontend/vite.config.ts"
+  ]
 }

@@ -1,9 +1,17 @@
 {
   "files": [],
   "references": [
-    { "path": "packages/protocol" },
-    { "path": "packages/chain" },
-    { "path": "apps/api" },
-    { "path": "apps/web" }
+    {
+      "path": "packages/protocol"
+    },
+    {
+      "path": "blockchain/vara"
+    },
+    {
+      "path": "backend"
+    },
+    {
+      "path": "frontend"
+    }
   ]
 }

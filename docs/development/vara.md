@@ -1,6 +1,6 @@
 # Vara 开发与切网步骤
 
-[返回项目首页](../../README.md) · [配置示例](../../.env.example) · [网络与创世哈希](../../packages/chain/src/config.ts)
+[返回项目首页](../../README.md) · [配置示例](../../.env.example) · [网络与创世哈希](../../blockchain/vara/src/config.ts)
 
 日常开发使用 dev。功能在本机验证通过后，用 test 执行公共网络联调。完成测试后才进入 main 发布阶段。三个环境的账户余额、合约地址、区块和交易记录分别管理。相同的钱包地址可以出现在不同网络，切换环境不会迁移资产。
 
@@ -9,7 +9,7 @@
 在仓库根目录用 Node.js 24 和 npm 运行 `npm ci`。macOS 和 Linux 的 arm64、x64 可自动安装 [Gear 2.2.1](https://github.com/gear-tech/gear/releases/tag/v2.2.1)，需要 curl 和能解压 xz 的 tar。无需全局安装 Gear、Rust 或 Docker。
 
 - 默认无需创建 `.env`。旧版配置请移除 `VARA_RPC_URL` 和 `VARA_GENESIS_HASH`，改用 `VARA_NETWORK=dev`，保留其他自定义配置。
-- 可选执行 `npm run vara:install` 提前安装。已有对应平台的官方压缩包时可用 `npm run vara:install -- /path/to/gear.tar.xz`。安装器先比对固定 SHA-256，再解压到 `.local/vara/bin/gear`。后续复用已有程序并核对版本。
+- 可选执行 `npm run vara:install` 提前安装。已有对应平台的官方压缩包时可用 `npm run vara:install -- /path/to/gear.tar.xz`。安装器先比对固定 SHA-256，再解压到 `blockchain/vara/.local/bin/gear`。后续复用已有程序并核对版本。
 - 已安装且版本不符时，停止节点，备份数据并移走旧二进制后再安装。升级 Gear 前应一起核对发布包摘要、本地创世哈希和数据格式。
 
 ## 2. 日常开发
@@ -23,14 +23,14 @@ npm run dev
 3. 修改代码后运行 `npm run check`。该命令和 `npm test` 保持离线，便于 CI 运行。需要验证真实本地签名和出块时，执行下一节的测试。
 4. 按 Ctrl+C 停止。脚本只关闭自己启动的节点。要让节点跨多次前后端重启持续出块，可先在独立终端执行 `npm run vara:node`，再从另一个终端启动项目。最后在节点终端按 Ctrl+C。
 
-[节点脚本](../../scripts/gear.mjs)把 Gear 的数据目录固定为 `.local/vara/data/`，使用回环地址、安全 RPC 方法、禁用遥测和自动发现。HTTP 和 WebSocket 共用 9944 端口。节点数据库和密钥与应用源码隔离，整个 `.local/vara/` 不进入 Git 或前端构建。若需备份，先停止节点再复制数据目录。需要全新链时先移走数据目录并妥善保存，下次启动会重新创世。开发节点使用公开开发账户，仅供本机测试。
+[节点脚本](../../blockchain/vara/scripts/gear.mjs)把 Gear 的数据目录固定为 `blockchain/vara/.local/data/`，使用回环地址、安全 RPC 方法、禁用遥测和自动发现。HTTP 和 WebSocket 共用 9944 端口。节点数据库和密钥与应用源码隔离，整个 `blockchain/vara/.local/` 不进入 Git 或前端构建。若需备份，先停止节点再复制数据目录。需要全新链时先移走数据目录并妥善保存，下次启动会重新创世。开发节点使用公开开发账户，仅供本机测试。
 
 ## 3. 可选的本地签名验证
 
-将独立测试账户的 12 词助记词放在项目根目录 `mnemonic-seed.txt`，只用于开发链。执行以下命令。
+将独立测试账户的 12 词助记词放在 `blockchain/vara/.local/mnemonic-seed.txt`，只用于开发链。执行以下命令。
 
 ```sh
-chmod 600 mnemonic-seed.txt
+chmod 600 blockchain/vara/.local/mnemonic-seed.txt
 npm run vara:local
 ```
 
@@ -48,6 +48,6 @@ npm run vara:local
 | test | `npm run dev -- test` | `npm start -- test` | TEST · TVARA，公共测试网联调 |
 | main | `npm run dev -- main` | `npm start -- main` | MAIN · VARA，正式发布时只读核验 |
 
-构建产物首次运行前执行 `npm run build`。频繁使用同一环境时，可设置 `.env` 中的 `VARA_NETWORK` 后重新启动。切回日常开发时恢复 `dev`。test 和 main 均不会安装或启动本机节点，也不会读取本地签名文件。切网只改变读取和校验的链，当前没有公开网络签名或部署命令。
+构建产物首次运行前执行 `npm run build`。频繁使用同一环境时，可设置 `.env` 中的 `VARA_NETWORK` 后重新启动。切回日常开发时恢复 `dev`。test 和 main 均不会安装或启动本机节点，也不会读取本地签名文件。切网只改变读取和校验的链，登录使用链下消息签名，当前没有公开网络交易签名或部署命令。
 
 公共网络使用 HTTPS JSON-RPC，须支持批量查询。2026-12-18 实测原测试网域名 `testnet.vara.network` 无法解析。如果获得可用且可信的同链节点，可在 `.env` 设置 `VARA_TEST_RPC_URL`。主网对应 `VARA_MAIN_RPC_URL`。切换服务商仍校验该环境固定的创世哈希、币种和精度。遇到 DNS 故障、错误创世哈希或不匹配的币种时，启动失败且不会自动切到其他网络。运行期间断线时，状态接口返回 503，沙盘保留模拟功能。

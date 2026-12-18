@@ -70,7 +70,7 @@
 
 ## 当前代码边界
 
-[工程首页](../../README.md)列出实际入口。现有 ChainReader 只读 Vara，浏览器只获取公开账户，世界 API 返回演示数据。Fastify WebSocket 只同步当前连接数。Colyseus 房间、数据库、国家护照、资产合约、DEX、AI 生成和其他链适配器属于后续工作。
+[工程边界与玩家流程](../development/architecture.md)记录各端目录和接口。浏览器已支持钱包连接和登录消息签名，后端保存玩家 World ID 和会话。Vara 适配器负责验签和只读链查询，独立测试脚本仅在本机开发链发交易。世界 API 返回演示数据，WebSocket 只同步连接数。国家护照、资产合约、多人房间、DEX 和 AI 生成仍待开发。
 
 ## 技术依据
 

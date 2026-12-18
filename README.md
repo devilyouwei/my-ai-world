@@ -35,6 +35,10 @@ npm run dev
 
 上述数值仅为本机联调参数。详见[探索合约、竞争与退款](blockchain/vara/contracts/land/README.md)。
 
+## 我的土地
+
+在“链上探索”中打开“我的土地”。选择坐标查看地形、初始储量、当前余量和分成。拼接预览会显示与该地块共边连通的全部自有土地，保留缺口，排除公共地和他人地块。预览不合并产权，也不代表已通过建造审批。可以从详情直接进入该地块的采集与权限设置。
+
 ## 体验资源采集
 
 从护照进入国家，打开“链上探索”里的“资源采集”。选择已揭晓地块，查看当前余量。每次可采 1–10 单位木材或矿石，核对分成和网络费后签名。公共地对所有人开放。自己的私地可调整地主分成或关闭对外采集。库存按国家和钱包分别记账，采尽不再生。已有旧版开发链的用户需先运行一次 `npm run vara:deploy` 部署采集合约。
@@ -93,4 +97,4 @@ npm run dev
 
 ## 下一步
 
-下一步建议先做“我的土地”、地块详情和相邻地块拼接预览，再实现资源采集。公开网络探索、角色同步和 AI 推理服务尚未实现。详见[国家与身份](docs/requirements/world-passport.md)、[经济体系](docs/requirements/economy.md)和[开发架构](docs/requirements/architecture.md)。
+下一步建议验证资源交易和库存交割。公开网络探索、角色同步和 AI 推理服务尚未实现。详见[国家与身份](docs/requirements/world-passport.md)、[经济体系](docs/requirements/economy.md)和[开发架构](docs/requirements/architecture.md)。

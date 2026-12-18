@@ -3,13 +3,14 @@ import websocket from '@fastify/websocket'
 import staticFiles from '@fastify/static'
 import { existsSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
-import { VaraReader, type ChainReader } from '@myaiworld/chain'
+import { varaConfig, VaraReader, type ChainReader } from '@myaiworld/chain'
 import type { Presence } from '@myaiworld/protocol'
-import { world } from './world.js'
+import { createWorld } from './world.js'
 
-export async function createServer(
-  reader: ChainReader = new VaraReader(process.env.VARA_RPC_URL, process.env.VARA_GENESIS_HASH),
-) {
+export async function createServer(injected?: ChainReader) {
+  const config = varaConfig()
+  const reader = injected ?? new VaraReader(config)
+  const world = createWorld(config.environment, config.symbol)
   const app = Fastify()
   await app.register(websocket, { options: { maxPayload: 1024 } })
   app.get('/api/health', () => ({ ok: true, service: 'myaiworld' }))

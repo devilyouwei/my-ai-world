@@ -6,37 +6,35 @@
 
 ## 本地运行
 
-使用 Node.js 24 和 npm，在仓库根目录执行以下命令。
+日常开发默认使用本机 Vara 单节点私有链。准备 Node.js 24、npm、curl 和支持 xz 的 tar，在仓库根目录运行以下命令。
 
 ```sh
 npm ci
 npm run dev
 ```
 
-打开 [浏览器沙盘](http://127.0.0.1:5173/)。API 默认监听 127.0.0.1:3001，Vite 代理 API 和 WebSocket。无需私钥、钱包、数据库或云端密钥。按 Ctrl+C 停止开发服务。
+第一次启动会从 [Gear 官方构建站](https://get.gear.rs/#vara) 下载 Gear 2.2.1 并校验 SHA-256，支持 macOS 和 Linux 的 arm64、x64。以后直接运行 `npm run dev`，脚本会启动或复用本机节点，核验链身份后再启动 API 和前端。打开[浏览器沙盘](http://127.0.0.1:5173/)，确认顶部为 **Vara DEV**，计价单位为 **TVARA**。无需钱包或助记词。
+
+按 Ctrl+C 停止本次启动的服务。节点程序和链数据保存在被 Git 忽略的 `.local/vara/`，重启后保留余额和交易记录。
+
+## 开发、测试与发布
+
+| 阶段 | 启动命令 | 连接目标 |
+| --- | --- | --- |
+| 日常开发 | `npm run dev` | 默认 dev，本机私有链 |
+| 公共测试 | `npm run dev -- test` | Vara 公共测试网，需要可用的 HTTPS RPC |
+| 正式发布 | `npm run build` 后 `npm start -- main` | Vara 主网，当前沙盘只读 |
+
+临时参数优先于根目录 `.env` 的 `VARA_NETWORK`。三种环境只连接指定网络，启动时验证失败会退出。详见[开发步骤与网络切换](docs/development/vara.md)和[配置示例](.env.example)。
 
 | 命令 | 用途 |
 | --- | --- |
+| `npm run vara:install` | 预装或检查 Gear，无需启动节点 |
+| `npm run vara:node` | 单独运行持久化开发节点，方便反复重启前后端 |
+| `npm run vara:local` | 只在 dev 使用独立测试账户签署本地备注并等待最终确认 |
+| `npm test` | 运行离线单元测试，无需节点 |
 | `npm run check` | 类型检查、构建 Web 与 API、运行离线测试 |
-| `npm test` | 运行语言匹配、地图、计费、RPC 与 WebSocket 测试 |
-| `npm run build` 然后 `npm start` | 从 [同一服务](http://127.0.0.1:3001/) 提供前端产物和后端接口 |
-
-## 本机 Vara 开发链签名测试
-
-以下步骤使用独立的本地链。测试余额和记录只存在于这次运行的节点中，停止节点后清空。公共测试网需要单独的 RPC、可信创世哈希和该网络上的 TVARA。
-
-1. 从 [Gear 官方构建站](https://get.gear.rs/#vara) 获取适合本机的 Gear 2.2.1，解压后在二进制所在目录运行以下命令。保留这个终端。
-
-   ```sh
-   ./gear --dev --no-prometheus --no-telemetry --rpc-methods Safe \
-     --rpc-cors http://127.0.0.1:5173 --listen-addr /ip4/127.0.0.1/tcp/0 --rpc-port 9944
-   ```
-
-2. 如果要在沙盘查看本机区块，在项目根目录的 `.env` 中设置 [.env.example](.env.example) 末尾的本机 RPC 和创世哈希，重启 `npm run dev`。网络状态应显示 `Development` 和 `TVARA`。页面仍只读，选地费用仍为模拟值。
-3. 仅为本地签名测试准备独立的 12 词测试助记词，存入项目根目录的 `mnemonic-seed.txt`，执行 `chmod 600 mnemonic-seed.txt`。该文件已被 Git 忽略，禁止使用存放真实资产的账户。前端、API 和 CI 均不读取该文件。
-4. 在项目根目录执行 `npm run vara:local`。脚本用默认 sr25519 账户本地验签，再核对本机节点、创世哈希、开发链类型、运行时和币种。余额低于 2 TVARA 时，由本机开发账户 Alice 发放 10 TVARA。测试账户签署一笔 `system.remarkWithEvent`，脚本等待最终确认并输出区块哈希、交易哈希与余额。
-
-签名脚本只连接 `ws://127.0.0.1:9944`，不会跟随沙盘的 RPC 配置切换到其他网络。每次运行会消耗少量本机测试币，不涉及护照、购地或合约部署。
+| `npm run build` 后 `npm start` | 从[同一服务](http://127.0.0.1:3001/)运行构建产物，遵循相同网络选择规则 |
 
 ## 界面语言
 
@@ -60,8 +58,8 @@ npm run dev
 - [GET /api/world](http://127.0.0.1:3001/api/world) 返回 Aurora 沙盘快照、探索边界和演示价格。刷新后选格清空。
 - [GET /api/networks/vara](http://127.0.0.1:3001/api/networks/vara) 校验创世哈希，查询网络名、币种、精度、最终确认区块哈希与高度。12 秒内共享查询。节点不可达或校验失败返回 503，不伪造链数据。其他网络暂返回 404。
 - `/ws` 广播本进程的连接数，例如 `{"type":"presence","sessions":2}`。刷新、开新标签和断线重连都会改变此值。
-- 可选配置见 [.env.example](.env.example)。默认只读连接 Vara 主网。切换网络须同时设置可信的 HTTP RPC 地址与预期创世哈希后重启。切勿将私钥、助记词或带密钥的节点地址提交到仓库。
+- 可选配置见 [.env.example](.env.example)。默认连接本机开发链，预期创世哈希固定在[网络配置](packages/chain/src/config.ts)中。切勿将私钥、助记词或带密钥的节点地址提交到仓库。
 
 ## 下一步
 
-优先验证国家护照与签名会话、测试链资产合约和事件索引。当前不具备真实交易、持久化、角色同步或 AI 推理服务。详见[国家与身份](docs/requirements/world-passport.md)、[经济体系](docs/requirements/economy.md)和[开发架构](docs/requirements/architecture.md)。
+优先验证国家护照与签名会话、开发链资产合约和事件索引。游戏尚未实现真实资产交易、游戏状态持久化、角色同步或 AI 推理服务。详见[国家与身份](docs/requirements/world-passport.md)、[经济体系](docs/requirements/economy.md)和[开发架构](docs/requirements/architecture.md)。

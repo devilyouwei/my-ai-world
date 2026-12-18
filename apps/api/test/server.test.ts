@@ -50,3 +50,20 @@ test('WS broadcasts the number of sessions on join and leave', { timeout: 5000 }
   assert.deepEqual(counts, [2, 2])
   assert.equal(await left, 1)
 })
+
+test('sandbox shows the selected network and currency even before RPC responds', async (t) => {
+  const previous = process.env.VARA_NETWORK
+  t.after(() => {
+    if (previous === undefined) delete process.env.VARA_NETWORK
+    else process.env.VARA_NETWORK = previous
+  })
+  for (const network of ['dev', 'test', 'main']) {
+    process.env.VARA_NETWORK = network
+    const app = await createServer()
+    t.after(() => app.close())
+    const snapshot = (await app.inject('/api/world')).json<World>()
+    assert.equal(snapshot.environment, network)
+    assert.equal(snapshot.fees.symbol, network === 'main' ? 'VARA' : 'TVARA')
+    assert.equal(snapshot.mode, 'preview')
+  }
+})

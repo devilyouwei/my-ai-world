@@ -3,6 +3,10 @@
   MyAIWorld
 </h1>
 
+<p align="center">
+  <strong>English</strong> · <a href="README.zh-Hans.md">简体中文</a> · <a href="README.zh-Hant.md">繁體中文</a> · <a href="README.ja.md">日本語</a> · <a href="README.ko.md">한국어</a>
+</p>
+
 ![A short wooden bridge crosses a narrow river between forest and volcano villages. Snowy and tropical shores peek into opposite corners.](docs/assets/myaiworld-banner.jpg)
 
 <p align="center"><strong>AI + Blockchain + Game</strong><br />

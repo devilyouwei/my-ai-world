@@ -1,9 +1,8 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { createServer } from '../src/server.js'
-import type { World } from '@myaiworld/protocol'
-import { frontierOf } from '@myaiworld/game-core'
-test('chain failure is isolated and cached; map contains the shared frontier', async (t) => {
+import type { WorldConfig } from '@myaiworld/protocol'
+test('chain failure is isolated and cached without fallback to local plots', async (t) => {
   let calls = 0
   const app = await createServer({
     reader: {
@@ -23,14 +22,8 @@ test('chain failure is isolated and cached; map contains the shared frontier', a
   assert.equal(calls, 1)
   assert.equal((await app.inject('/api/networks/bsc')).statusCode, 404)
   assert.equal((await app.inject('/api/health')).statusCode, 200)
-  const world = (await app.inject('/api/world')).json<World>()
-  assert.equal(world.mode, 'preview')
-  assert.deepEqual(world.frontier, frontierOf(world.explored))
-  const solara = (await app.inject('/api/world?country=solara')).json<World>()
-  assert.equal(solara.country.token, 'SOLA')
-  assert.notDeepEqual(world.explored, solara.explored)
-  assert.deepEqual(solara.frontier, frontierOf(solara.explored))
-  assert.equal((await app.inject('/api/world?country=unknown')).statusCode, 404)
+  assert.equal((await app.inject('/api/world')).statusCode, 404)
+  assert.equal((await app.inject('/api/world?country=solara')).statusCode, 404)
 })
 test('WS broadcasts the number of sessions on join and leave', { timeout: 5000 }, async (t) => {
   const app = await createServer()
@@ -59,7 +52,7 @@ test('WS broadcasts the number of sessions on join and leave', { timeout: 5000 }
   assert.equal(await left, 1)
 })
 
-test('sandbox shows the selected network and currency even before RPC responds', async (t) => {
+test('atlas shows the selected network and currency even before RPC responds', async (t) => {
   const previous = process.env.VARA_NETWORK
   t.after(() => {
     if (previous === undefined) delete process.env.VARA_NETWORK
@@ -69,9 +62,37 @@ test('sandbox shows the selected network and currency even before RPC responds',
     process.env.VARA_NETWORK = network
     const app = await createServer()
     t.after(() => app.close())
-    const snapshot = (await app.inject('/api/world')).json<World>()
+    const snapshot = (await app.inject('/api/atlas')).json<WorldConfig>()
     assert.equal(snapshot.environment, network)
-    assert.equal(snapshot.fees.symbol, network === 'main' ? 'VARA' : 'TVARA')
-    assert.equal(snapshot.mode, 'preview')
+    assert.equal(snapshot.symbol, network === 'main' ? 'VARA' : 'TVARA')
+    assert.equal(snapshot.continent, 'vara')
+  }
+})
+
+test('atlas config contains no preview cells and country deep links serve the app shell', async (t) => {
+  const { mkdtemp, writeFile, rm } = await import('node:fs/promises')
+  const { join } = await import('node:path')
+  const { tmpdir } = await import('node:os')
+  const root = await mkdtemp(join(tmpdir(), 'maiw-nav-'))
+  await writeFile(join(root, 'index.html'), '<title>MyAIWorld</title>')
+  const app = await createServer({ webRoot: root })
+  t.after(async () => {
+    await app.close()
+    await rm(root, { recursive: true, force: true })
+  })
+  const config = (await app.inject('/api/atlas')).json()
+  assert.equal(config.continent, 'vara')
+  assert.deepEqual(Object.keys(config).sort(), ['continent', 'environment', 'symbol'])
+  for (const path of ['/vara', '/vara/solara', '/vara/aurora/land/0/-8?from=link']) {
+    const response = await app.inject({ url: path, headers: { accept: 'text/html' } })
+    assert.equal(response.statusCode, 200)
+    assert.match(response.body, /MyAIWorld/)
+  }
+  for (const path of ['/api/none', '/assets/none.js', '/vara/missing.js']) {
+    const response = await app.inject({
+      url: path,
+      headers: { accept: path.startsWith('/api/') ? 'text/html' : '*/*' },
+    })
+    assert.equal(response.statusCode, 404)
   }
 })

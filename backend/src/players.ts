@@ -10,22 +10,43 @@ export function players(directory?: string) {
   async function open() {
     if (directory) await mkdir(directory, { recursive: true, mode: 0o700 })
     const db = await PGlite.create(directory ?? 'memory://')
-    await db.exec(`
-      CREATE TABLE IF NOT EXISTS players (
-        id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-        network text NOT NULL,
-        address text NOT NULL,
-        UNIQUE(network, address)
-      );
-      CREATE TABLE IF NOT EXISTS login_sessions (
-        token_hash text PRIMARY KEY,
-        player_id bigint NOT NULL REFERENCES players(id),
-        genesis text NOT NULL,
-        origin text NOT NULL,
-        expires_at bigint NOT NULL
-      );
-      CREATE INDEX IF NOT EXISTS session_expiry ON login_sessions(expires_at);
-    `)
+    try {
+      await db.transaction(async (tx) => {
+        await tx.exec(`
+        CREATE TABLE IF NOT EXISTS players (
+          network text NOT NULL,
+          address text NOT NULL,
+          PRIMARY KEY(network, address)
+        );
+        CREATE TABLE IF NOT EXISTS login_sessions (
+          token_hash text PRIMARY KEY,
+          network text NOT NULL,
+          address text NOT NULL,
+          genesis text NOT NULL,
+          origin text NOT NULL,
+          expires_at bigint NOT NULL,
+          FOREIGN KEY(network,address) REFERENCES players(network,address)
+        );
+        CREATE INDEX IF NOT EXISTS session_expiry ON login_sessions(expires_at);
+      `)
+        // Preserve all established sessions. Fail atomically on any unmapped address.
+        const legacy = await tx.query(`SELECT 1 FROM information_schema.columns
+        WHERE table_schema='public' AND table_name='login_sessions' AND column_name='player_id'`)
+        if (legacy.rows.length)
+          await tx.exec(`
+        ALTER TABLE login_sessions ADD COLUMN network text, ADD COLUMN address text;
+        UPDATE login_sessions AS s SET network=p.network,address=p.address
+          FROM players p WHERE p.id=s.player_id;
+        ALTER TABLE login_sessions ALTER COLUMN network SET NOT NULL,
+          ALTER COLUMN address SET NOT NULL, DROP COLUMN player_id,
+          ADD FOREIGN KEY(network,address) REFERENCES players(network,address);
+        ALTER TABLE players DROP COLUMN id;
+      `)
+      })
+    } catch (error) {
+      await db.close()
+      throw error
+    }
     return db
   }
   let pending: ReturnType<typeof open> | undefined
@@ -33,7 +54,7 @@ export function players(directory?: string) {
 
   return {
     async login(
-      player: Omit<PlayerSession, 'worldId'>,
+      player: PlayerSession,
       origin: string,
       token: string,
       old: string | undefined,
@@ -45,32 +66,28 @@ export function players(directory?: string) {
           now,
           old ? digest(old) : null,
         ])
-        const { rows } = await tx.query<{ id: string }>(
-          `
-          INSERT INTO players(network,address) VALUES ($1,$2)
-          ON CONFLICT(network,address) DO UPDATE SET address = EXCLUDED.address
-          RETURNING id::text`,
-          [player.network, player.address],
-        )
-        const id = rows[0]!.id
+        const { network, address, genesis, expiresAt } = player
         await tx.query(
-          'INSERT INTO login_sessions(token_hash,player_id,genesis,origin,expires_at) VALUES ($1,$2,$3,$4,$5)',
-          [digest(token), id, player.genesis, origin, player.expiresAt],
+          'INSERT INTO players(network,address) VALUES ($1,$2) ON CONFLICT DO NOTHING',
+          [network, address],
         )
-        return { ...player, worldId: id.padStart(8, '0') }
+        await tx.query(
+          'INSERT INTO login_sessions(token_hash,network,address,genesis,origin,expires_at) VALUES ($1,$2,$3,$4,$5,$6)',
+          [digest(token), network, address, genesis, origin, expiresAt],
+        )
+        return { network, address, genesis, expiresAt }
       })
     },
     async current(token: string, origin: string, genesis: string, now: number) {
       const db = await database()
       const { rows } = await db.query<PlayerSession>(
         `
-        SELECT p.id::text AS "worldId", p.address, p.network, s.genesis, s.expires_at::float8 AS "expiresAt"
-        FROM login_sessions s JOIN players p ON p.id = s.player_id
+        SELECT s.address, s.network, s.genesis, s.expires_at::float8 AS "expiresAt"
+        FROM login_sessions s
         WHERE s.token_hash=$1 AND s.origin=$2 AND s.genesis=$3 AND s.expires_at>$4`,
         [digest(token), origin, genesis, now],
       )
-      const row = rows[0]
-      return row ? { ...row, worldId: row.worldId.padStart(8, '0') } : null
+      return rows[0] ?? null
     },
     async logout(token: string) {
       await (

@@ -76,7 +76,8 @@ test('a sign-in binds the wallet, site, browser and network and can only be used
   assert.ok(cookie.httpOnly)
   assert.equal(cookie.sameSite, 'Strict')
   const player = login.json<PlayerSession>()
-  assert.match(player.worldId, /^\d{8}$/)
+  assert.deepEqual(Object.keys(player).sort(), ['address', 'expiresAt', 'genesis', 'network'])
+  assert.equal(player.address, network.identity.normalize(address))
   assert.deepEqual(await session(cookie.value), player)
   await app.close()
   app = await createServer(options)
@@ -94,14 +95,65 @@ test('a sign-in binds the wallet, site, browser and network and can only be used
     ...again.cookies,
     maiw_session: cookie.value,
   })
-  assert.equal(second.json().worldId, player.worldId)
+  assert.equal(second.json().address, player.address)
   assert.equal(await session(cookie.value), null)
   const token = second.cookies.find((c) => c.name === 'maiw_session')!.value
   assert.equal((await post('logout', {}, { maiw_session: token })).statusCode, 204)
   assert.equal(await session(token), null)
   const other = await issue('0x' + '22'.repeat(32))
   const another = await post('login', other.payload, other.cookies)
-  assert.notEqual(another.json().worldId, player.worldId)
+  assert.notEqual(another.json().address, player.address)
   clock += 86400001
   assert.equal(await session(another.cookies.find((c) => c.name === 'maiw_session')!.value), null)
+})
+
+test('existing address sessions migrate atomically and reopen without generated identity columns', async (t) => {
+  const { PGlite } = await import('@electric-sql/pglite')
+  const { createHash } = await import('node:crypto')
+  const { players } = await import('../src/players.js')
+  const directory = await mkdtemp(join(tmpdir(), 'maiw-migrate-'))
+  t.after(() => rm(directory, { recursive: true, force: true }))
+  const db = await PGlite.create(directory)
+  await db.exec(`
+ CREATE TABLE players(id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,network text NOT NULL,address text NOT NULL,UNIQUE(network,address));
+ CREATE TABLE login_sessions(token_hash text PRIMARY KEY,player_id bigint NOT NULL REFERENCES players(id),genesis text NOT NULL,origin text NOT NULL,expires_at bigint NOT NULL);
+ INSERT INTO players(network,address) VALUES ('vara','first'),('vara','second');
+ `)
+  const hash = createHash('sha256').update('token').digest('hex')
+  await db.query("INSERT INTO login_sessions VALUES ($1,2,'genesis','origin',100)", [hash])
+  await db.close()
+  for (let n = 0; n < 2; n++) {
+    const store = players(directory)
+    try {
+      assert.deepEqual(await store.current('token', 'origin', 'genesis', 1), {
+        network: 'vara',
+        address: 'second',
+        genesis: 'genesis',
+        expiresAt: 100,
+      })
+      assert.equal(await store.current('token', 'origin', 'other', 1), null)
+      await store.login(
+        { network: 'vara', address: 'first', genesis: 'genesis', expiresAt: 200 },
+        'origin',
+        'new' + n,
+        undefined,
+        1,
+      )
+    } finally {
+      await store.close()
+    }
+  }
+  const check = await PGlite.create(directory)
+  try {
+    assert.equal(
+      (
+        await check.query(
+          "SELECT 1 FROM information_schema.columns WHERE table_schema='public' AND table_name IN ('players','login_sessions') AND column_name IN ('id','player_id')",
+        )
+      ).rows.length,
+      0,
+    )
+  } finally {
+    await check.close()
+  }
 })

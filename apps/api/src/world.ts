@@ -1,4 +1,5 @@
 import { frontierOf, type Cell, type World } from '@myaiworld/protocol'
+import { VARA_LOCAL } from '@myaiworld/chain'
 
 // Public demo cells only. This is not an authoritative genesis record.
 const explored: Cell[] = []
@@ -14,7 +15,11 @@ for (let z = -6; z <= 6; z++) {
 }
 export const world: World = {
   mode: 'preview',
-  fees: { symbol: 'VARA', privateCell: 10, publicCell: 2 },
+  fees: {
+    symbol: process.env.VARA_GENESIS_HASH === VARA_LOCAL ? 'TVARA' : 'VARA',
+    privateCell: 10,
+    publicCell: 2,
+  },
   continent: 'vara',
   country: { id: 'aurora', name: 'Aurora', token: 'AUR' },
   origin: { x: 0, z: 0 },

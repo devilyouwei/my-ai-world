@@ -10,3 +10,7 @@ coverage/
 .DS_Store
 .vscode/
 .idea/
+
+# Local wallet recovery phrases
+/mnemonic-seed.txt
+/mnemonic-seed.txt.*

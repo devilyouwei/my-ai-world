@@ -21,6 +21,23 @@ npm run dev
 | `npm test` | 运行语言匹配、地图、计费、RPC 与 WebSocket 测试 |
 | `npm run build` 然后 `npm start` | 从 [同一服务](http://127.0.0.1:3001/) 提供前端产物和后端接口 |
 
+## 本机 Vara 开发链签名测试
+
+以下步骤使用独立的本地链。测试余额和记录只存在于这次运行的节点中，停止节点后清空。公共测试网需要单独的 RPC、可信创世哈希和该网络上的 TVARA。
+
+1. 从 [Gear 官方构建站](https://get.gear.rs/#vara) 获取适合本机的 Gear 2.2.1，解压后在二进制所在目录运行以下命令。保留这个终端。
+
+   ```sh
+   ./gear --dev --no-prometheus --no-telemetry --rpc-methods Safe \
+     --rpc-cors http://127.0.0.1:5173 --listen-addr /ip4/127.0.0.1/tcp/0 --rpc-port 9944
+   ```
+
+2. 如果要在沙盘查看本机区块，在项目根目录的 `.env` 中设置 [.env.example](.env.example) 末尾的本机 RPC 和创世哈希，重启 `npm run dev`。网络状态应显示 `Development` 和 `TVARA`。页面仍只读，选地费用仍为模拟值。
+3. 仅为本地签名测试准备独立的 12 词测试助记词，存入项目根目录的 `mnemonic-seed.txt`，执行 `chmod 600 mnemonic-seed.txt`。该文件已被 Git 忽略，禁止使用存放真实资产的账户。前端、API 和 CI 均不读取该文件。
+4. 在项目根目录执行 `npm run vara:local`。脚本用默认 sr25519 账户本地验签，再核对本机节点、创世哈希、开发链类型、运行时和币种。余额低于 2 TVARA 时，由本机开发账户 Alice 发放 10 TVARA。测试账户签署一笔 `system.remarkWithEvent`，脚本等待最终确认并输出区块哈希、交易哈希与余额。
+
+签名脚本只连接 `ws://127.0.0.1:9944`，不会跟随沙盘的 RPC 配置切换到其他网络。每次运行会消耗少量本机测试币，不涉及护照、购地或合约部署。
+
 ## 界面语言
 
 首次打开时，沙盘按浏览器的语言偏好顺序匹配简体中文、繁体中文、日语、英语和韩语。如果没有匹配项，就显示英文。浏览器跟随系统语言时，沙盘也会随之切换。中文优先识别 `Hans` 和 `Hant` 标记，再根据地区区分简繁。

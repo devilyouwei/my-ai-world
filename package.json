@@ -16,9 +16,12 @@
     "test": "tsc -b packages/protocol packages/chain && tsx --test packages/*/test/*.test.ts apps/*/test/*.test.ts",
     "build": "npm run typecheck && npm run build -w @myaiworld/web",
     "start": "node --env-file-if-exists=.env apps/api/dist/index.js",
-    "check": "npm run build && npm test"
+    "check": "npm run build && npm test",
+    "vara:local": "tsc -b packages/chain && node scripts/vara-local.mjs"
   },
   "devDependencies": {
+    "@polkadot/api": "17.0.2",
+    "@polkadot/util-crypto": "14.0.3",
     "@types/node": "^24.0.0",
     "concurrently": "^10.0.0",
     "prettier": "^3.6.0",

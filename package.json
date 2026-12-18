@@ -25,7 +25,9 @@
     "vara:deploy": "tsc -b packages/protocol && npm run deploy -w @myaiworld/vara --",
     "vara:passport": "tsc -b packages/protocol && npm run passport -w @myaiworld/vara --",
     "vara:fund": "tsc -b packages/protocol && npm run fund -w @myaiworld/vara --",
-    "vara:contract": "npm run contract -w @myaiworld/vara --"
+    "vara:contract": "npm run contract -w @myaiworld/vara --",
+    "vara:land": "tsc -b packages/protocol && npm run land -w @myaiworld/vara --",
+    "vara:expire": "tsc -b packages/protocol && npm run expire -w @myaiworld/vara --"
   },
   "devDependencies": {
     "@types/node": "^24.0.0",

@@ -1,119 +1,118 @@
-# MyAIWorld
+<h1 align="center">
+  <img src="frontend/public/logo.svg" width="38" height="38" alt="" />
+  MyAIWorld
+</h1>
 
-一个共享世界，每条链对应一块大陆，每个国家维护独立的 Passport、土地和货币体系。首个大陆为 Vara。
+![A short wooden bridge crosses a narrow river between forest and volcano villages. Snowy and tropical shores peek into opposite corners.](docs/assets/myaiworld-banner.jpg)
 
-**当前开发版支持在本机 Vara 链上购买国家护照、批量探索、确认土地产权和采集资源。** 登录免费，首次购照完成注册。玩家用钱包地址登录。Aurora 与 Solara 分别签发不可转让的护照。游客可以浏览各国已确认的地图。开拓新土地需持有该国护照。
+<p align="center"><strong>AI + Blockchain + Game</strong><br />
+Explore the frontier. Own a plot. Build what you imagine.</p>
 
-## 本地运行
+MyAIWorld is a shared 3D world where each blockchain represents a continent. Your journey starts on **Vara**, home to **Aurora** and **Solara**. Pick a country, get a passport, and join other players in uncovering the map one plot at a time.
 
-日常开发默认使用本机 Vara 单节点私有链。准备 Node.js 24、npm、curl 和支持 xz 的 tar，在仓库根目录运行以下命令。
+Today, you can explore, claim land, and gather wood and ore on a local Vara chain. Smart contracts record who owns each plot and how much of each resource remains. Our next goal is to let you describe a home or a piece of furniture, review an AI-generated blueprint, and build it with materials you gathered.
+
+## Quick start
+
+Use **macOS or Linux** on arm64 or x64 with **Node.js 24**, npm, Git, curl, and tar with xz support. To deploy the contracts on a fresh chain, install [stable Rust with rustup](https://rustup.rs/) and Cargo.
+
+### 1. Start the local world
 
 ```sh
+git clone https://github.com/devilyouwei/my-ai-world.git
+cd my-ai-world
 npm ci
 npm run dev
 ```
 
-第一次启动会从 [Gear 官方构建站](https://get.gear.rs/#vara) 下载 Gear 2.2.1 并校验 SHA-256，支持 macOS 和 Linux 的 arm64、x64。以后直接运行 `npm run dev`，脚本会启动或复用本机节点，核验链身份后再启动 API 和前端。打开[世界首页](http://127.0.0.1:5173/)，选择 Vara 后确认顶部为 **Vara DEV**，计价单位为 **TVARA**。无需钱包或助记词。
+The first run downloads [Gear 2.2.1](https://github.com/gear-tech/gear/releases/tag/v2.2.1), verifies its SHA-256 checksum, and starts a local node, API, and web app. The default setup needs no `.env` file or seed phrase.
 
-按 Ctrl+C 停止本次启动的服务。节点程序和链数据保存在被 Git 忽略的 `blockchain/vara/.local/`，重启后保留余额和交易记录。
+Leave this terminal running. Open [Vara](http://127.0.0.1:5173/vara) and check for **Vara DEV** and **TVARA**. If startup fails, check that ports 5173, 3001, and 9944 are available.
 
-## 世界入口与恢复
+### 2. Deploy the game contracts
 
-首次在新节点运行时，另开终端执行一次 `npm run vara:deploy` 部署游戏合约。首页和大陆页的三维模型用于导航，不展示未探索资源。进入国家后才加载该国已确认的创世格、探索结果及可采余量。链不可用时可重试。
+In a second terminal, run these commands from the repository root on a fresh chain or after changing contracts.
 
-| 地址 | 用途 |
+```sh
+rustup target add wasm32v1-none
+npm run vara:deploy
+```
+
+The deployment script builds the passport, land, and gathering contracts and reuses matching deployments. Visit [Aurora](http://127.0.0.1:5173/vara/aurora) or [Solara](http://127.0.0.1:5173/vara/solara) to browse revealed plots as a guest.
+
+### 3. Fund a player and sign in
+
+Connect a Vara-compatible browser wallet that supports message and transaction signing. Use a development account and replace the placeholder below with its **public address** to receive 50 local TVARA.
+
+```sh
+npm run vara:fund -- YOUR_PUBLIC_ADDRESS
+```
+
+Sign the free login message, then choose a country and apply for a passport. Your first passport registers your character. Keep enough TVARA for network fees.
+
+Press **Ctrl+C** in the first terminal to stop the services. Chain data persists in `blockchain/vara/.local/`. Run `npm run dev` to return to the same world.
+
+## Implemented features
+
+### Continents and countries
+
+The [world map](http://127.0.0.1:5173/) opens onto Vara. Aurora and Solara each maintain their own passports, land titles, and inventories. A passport from Aurora lets you explore Aurora. You can still visit Solara as a guest.
+
+Each country starts with **109 public plots** and **248 undiscovered plots** on a 21 × 17 grid. Everyone can inspect revealed terrain and remaining resources. The map keeps undiscovered resources hidden.
+
+### Passports
+
+Choose an animal portrait, a character name, and an optional public message. Review the details before signing. Each wallet can hold one non-transferable [passport](blockchain/vara/contracts/README.md) per country. Your first passport sets your birthplace and birthday on that chain.
+
+### Exploration and land
+
+Select **1–4 plots** that share an edge with revealed territory. The first valid entry opens a 12-block round. If several players choose the same plot, the [land contract](blockchain/vara/contracts/land/README.md) picks one explorer for that plot when the round closes.
+
+| Local DEV action | Cost in TVARA, plus network fees |
 | --- | --- |
-| [世界首页](http://127.0.0.1:5173/) | 选择大陆或继续上次游戏。Ethereum 和 BSC 暂未开放 |
-| [Vara 大陆](http://127.0.0.1:5173/vara) | 比较 Aurora、Solara 的已揭晓格数、护照费用和个人持有情况 |
-| [Aurora](http://127.0.0.1:5173/vara/aurora) 或 [Solara](http://127.0.0.1:5173/vara/solara) | 游客查看公开地图，持照玩家探索和采集 |
-| `/vara/aurora/land/0/-8` | 示例地块链接。该坐标未揭晓时只显示提示 |
+| Get a passport | 10 per country |
+| Enter an exploration round | 10 upfront per plot |
+| Discover private land | Keep the title for the full 10 |
+| Discover public land | Pay 2 and receive 8 back |
+| Lose a contested plot | Receive the full 10 back |
 
-点击左上角标志返回世界，点击 Vara 返回国家列表。刷新会保留网址和当前标签页的相机角度、缩放。首页右上角只显示带国旗的语言选择器。浏览器用 `myaiworld.lastVisit` 记录上次访问的国家路径，同一浏览器中的账户共享这条导航记录。返回世界会断开页面的游戏和链连接，保留有效登录会话。
+Open **My Land** to locate your plots. The preview highlights connected holdings while preserving gaps and separate titles. You can leave during settlement and check your latest result when you return.
 
-登录后点击右上角进入个人中心。在大陆页可查看、隐藏原生币可用余额，复制钱包地址，点选已持有的护照查看证件。在国家页可查看本国护照、土地和库存，未持照时提供申请入口。详情显示网络创世哈希，进入国家后还可核对签发合约与国库地址。
+### Gathering and inventory
 
-## 体验登录
+Gather **1–10 units** of wood or ore per transaction. Public plots are open to everyone. Private owners can set their share of the harvest or close a plot to visitors. The [gathering contract](blockchain/vara/contracts/gather/src/lib.rs) tracks supplies and inventory by country and wallet. Depleted deposits stay empty.
 
-进入大陆后，在右上角连接钱包，选择账户，再点击“签名登录”。验签后建立会话，刷新时按当前链和钱包恢复。切换国家时重新查询护照。查看国家和已揭晓地块无需登录。
+### Custom designs · offline prototype
 
-后端首次使用时自动在 `backend/.local/<环境>/postgres/` 创建会话数据库。旧版数据库会自动按网络和地址迁移会话，再删除本地玩家序号。首次从旧结构迁移时，先停服，把原 `.local/vara/` 整体移至 `blockchain/vara/.local/`，再把原根目录的可选测试文件 `mnemonic-seed.txt` 移入该目录。已经存在目标数据时不要覆盖。普通登录无需任何助记词文件。
+Run `node docs/notes/blueprint-demo.mjs` to try the [blueprint prototype](docs/notes/blueprints.md). It encodes a room with two instances of the same table design in 214 bytes and reconstructs it from 18 boxes. This experiment runs outside the game.
 
-## 体验护照
+## Planned features
 
-本机节点运行时，在另一终端执行 `npm run vara:deploy` 编译并部署合约。已部署相同的护照、土地和采集合约时可跳过。合约开发需要 Rust 和 `wasm32v1-none`，详见[本地链与购照验收](docs/development/vara.md)。开发账户余额不足时，可运行 `npm run vara:fund -- <钱包公开地址>` 领取 50 TVARA。
+- **AI-assisted building.** Describe a project such as a [courtyard estate](docs/requirements/estate-example.md), preview the layout on your land, check placement and material costs, and sign to build. [Building design](docs/requirements/phase-b-building.md)
+- **Player-designed objects.** Create reusable furniture, rooms, and structures. Place multiple copies, customize individual pieces, and share public blueprints through [player-run world nodes](docs/notes/neighborhood.md).
+- **Trade and ownership transfers.** Exchange resources, sell finished goods, and transfer land with its buildings. [Economy design](docs/requirements/economy.md)
+- **A wider world.** Synchronize player characters, enable gameplay on public networks, and open additional continents. Ethereum and BSC are currently placeholders.
 
-登录后打开“国家护照”，选国后选择动物头像，填写一个角色姓名，可选留下一句话，核对公开内容与费用后用钱包签名。每国每个钱包限购一本，价格 10 TVARA，网络费另计。链上确认后护照自动翻开。刷新后可从当前账户重新查询护照，查看无需再次签名。
+## Developer guide
 
-点击证件或左右滑动，护照会同步旋转并上下展开，再次点击即可合上。签发留言在翻开的护照下方展示。首次签发的国家与日期决定角色在本链的出生地与生日。已签发的护照下方显示“链上已确认”，点击“查看链上凭证”可核对签发记录、复制完整哈希与地址。[头像与版式](docs/development/architecture.md#扩展头像与护照)由前端按链上代号加载。
-
-## 体验链上探索
-
-在大陆页的国家卡片上选择“进入国家”。看到“链上探索”后，从地图边缘选择 1–4 格，核对费用，再用钱包签名。首笔有效申请开启 12 个开发链区块的登记窗口。每格预付 10 TVARA，私有地归胜出者，公共地只收 2 TVARA，未胜出全退。网络费另计。结算期间可以关闭页面，重新进入同一国家查看最近一次结果。点击导航中的 Vara 可切换国家，未提交的选格会清空。
-
-上述数值仅为本机联调参数。详见[探索合约、竞争与退款](blockchain/vara/contracts/land/README.md)。
-
-## 我的土地
-
-在“链上探索”中打开“我的土地”。选择坐标查看地形、初始储量、当前余量和分成。拼接预览会显示与该地块共边连通的全部自有土地，保留缺口，排除公共地和他人地块。预览不合并产权，也不代表已通过建造审批。可以从详情直接进入该地块的采集与权限设置。
-
-在“我的土地”或“已揭晓地块”点“地图定位”，也可以直接点击三维地图上的已揭晓地块。金色标记当前地块，绿色标记共边连通的其他自有地块。底部卡片显示可采余量和开放状态，允许采集时可直接进入对应地块的采集页。查看和定位无需签名，关闭卡片或重置视角即可返回全景。
-
-## 体验资源采集
-
-从大陆页进入国家，打开“链上探索”里的“资源采集”。选择已揭晓地块，查看当前余量。每次可采 1–10 单位木材或矿石，核对分成和网络费后签名。公共地对所有人开放。自己的私地可调整地主分成或关闭对外采集。库存按国家和钱包分别记账，采尽不再生。已有旧版开发链的用户需先运行一次 `npm run vara:deploy` 部署采集合约。
-
-详见[工程边界、拆仓方式和登录验收](docs/development/architecture.md)。
-
-## 开发、测试与发布
-
-| 阶段 | 启动命令 | 连接目标 |
-| --- | --- | --- |
-| 日常开发 | `npm run dev` | 默认 dev，本机私有链 |
-| 公共测试 | `npm run dev -- test` | Vara 公共测试网，需要可用的 HTTPS RPC |
-| 正式发布 | `npm run build` 后 `npm start -- main` | Vara 主网，当前仅提供网络状态与世界导航 |
-
-临时参数优先于根目录 `.env` 的 `VARA_NETWORK`。三种环境只连接指定网络，启动时验证失败会退出。详见[开发步骤与网络切换](docs/development/vara.md)和[配置示例](.env.example)。
-
-| 命令 | 用途 |
+| Command | Purpose |
 | --- | --- |
-| `npm run vara:install` | 预装或检查 Gear，无需启动节点 |
-| `npm run vara:node` | 单独运行持久化开发节点，方便反复重启前后端 |
-| `npm run vara:local` | 只在 dev 使用独立测试账户签署本地备注并等待最终确认 |
-| `npm run vara:contract` | 验证 Rust 合约并生成 SDK 调用头 |
-| `npm run vara:deploy` | 本机节点已运行时部署或复用开发合约 |
-| `npm run vara:passport` | 用临时开发账户实测两国签发、分成、拒绝与退款 |
-| `npm run vara:land` | 使用两个临时账户在本机竞争同一批地块，实际消耗 Aurora 未探索地块 |
-| `npm run vara:gather` | 用独立合约实例验证采集、重放拦截和国家隔离，需 Aurora 已揭晓含资源的公共地 |
-| `npm test` | 运行离线单元测试，无需节点 |
-| `npm run check` | 类型检查、构建 Web 与 API、运行离线测试 |
-| `npm run build` 后 `npm start` | 从[同一服务](http://127.0.0.1:3001/)运行构建产物，遵循相同网络选择规则 |
+| `npm test` | Run the offline test suite without a node |
+| `npm run check` | Type-check, build, and run offline tests |
+| `npm run vara:node` | Keep a local node running across app restarts |
+| `npm run vara:contract` | Test Rust contracts and generate SDK bindings |
+| `npm run build` then `npm start` | Serve the built app and API on [port 3001](http://127.0.0.1:3001/) |
 
-## 界面语言
+Use [API health](http://127.0.0.1:3001/api/health) to check the backend and [Vara status](http://127.0.0.1:3001/api/networks/vara) to inspect the connected chain. Public testnet and mainnet support network checks and navigation only. See the [network setup guide](docs/development/vara.md) and [environment example](.env.example) for RPC settings and local contract tests.
 
-首次打开时，游戏按浏览器的语言偏好顺序匹配简体中文、繁体中文、日语、英语和韩语。如果没有匹配项，就显示英文。浏览器跟随系统语言时，游戏也会随之切换。中文优先识别 `Hans` 和 `Hant` 标记，再根据地区区分简繁。
+The [React and Babylon.js client](frontend) connects to the [Fastify API](backend) and [Vara SDK and contracts](blockchain/vara). Shared [protocol types](packages/protocol) and [game rules](packages/game-core) live in separate packages. The [world node](world-node) handles player-side storage. The [architecture guide](docs/development/architecture.md) and [design documents](docs/requirements/README.md) are in Chinese.
 
-可在顶部语言菜单手动切换，选择仅保存在当前浏览器的 `myaiworld.language` 中。选择“跟随浏览器”即可清除手动偏好。切换语言会保留已选地块。翻译和匹配规则见 [frontend/src/i18n](frontend/src/i18n)。
+## Acknowledgments
 
-## 工作区
+Special thanks to the [Vara Network](https://vara.network/) team and community for the network that powers our first continent. The [Gear node and runtime](https://github.com/gear-tech/gear) let us run a complete local chain and test passports, land titles, and gathering together.
 
-| 路径 | 责任 |
-| --- | --- |
-| [frontend](frontend) | React + Vite，Babylon.js 三维视图、选地与浏览器钱包入口 |
-| [backend](backend) | Fastify 登录会话、地址与会话存储、大陆配置与 WebSocket 在线连接 |
-| [packages/protocol](packages/protocol) | 各端共享的类型、接口和登录消息格式 |
-| [packages/game-core](packages/game-core) | TypeScript 纯规则，包括探索边界、模拟计费和建筑结构 |
-| [world-node](world-node) | 独立的玩家端存储模块，与游戏后端和区块链数据隔离 |
-| [blockchain/vara](blockchain/vara) | Vara 节点、Rust / Sails 合约、TypeScript SDK 和部署工具 |
-| [docs/requirements](docs/requirements/README.md) | 产品约束、架构和各阶段验收要求，包含尚未实现的目标 |
+## License
 
-## 连接与配置
+MyAIWorld uses the [GNU General Public License v3.0 or later with the Classpath exception 2.0](LICENSE), following [Gear’s licensing terms](https://github.com/gear-tech/gear/blob/master/LICENSE).
 
-- [GET /api/health](http://127.0.0.1:3001/api/health) 只检查服务可用性。
-- [GET /api/atlas](http://127.0.0.1:3001/api/atlas) 提供大陆、网络环境和原生币符号。浏览器通过链适配器查询护照和土地。
-- [GET /api/networks/vara](http://127.0.0.1:3001/api/networks/vara) 校验创世哈希，查询网络名、币种、精度、最终确认区块哈希与高度。12 秒内共享查询。节点不可达或校验失败返回 503，不伪造链数据。其他网络暂返回 404。
-- `/ws` 广播本进程的连接数，例如 `{"type":"presence","sessions":2}`。刷新、开新标签和断线重连都会改变此值。
-- 可选配置见 [.env.example](.env.example)。默认连接本机开发链，预期创世哈希固定在[网络配置](blockchain/vara/sdk/config.ts)中。切勿将私钥、助记词或带密钥的节点地址提交到仓库。
-
-## 下一步
-
-下一步建议验证资源交易和库存交割。公开网络探索、角色同步和 AI 推理服务尚未实现。详见[国家与身份](docs/requirements/world-passport.md)、[经济体系](docs/requirements/economy.md)和[开发架构](docs/requirements/architecture.md)。
+`SPDX-License-Identifier: GPL-3.0-or-later WITH Classpath-exception-2.0`

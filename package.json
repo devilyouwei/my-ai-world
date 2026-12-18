@@ -13,7 +13,7 @@
   "scripts": {
     "dev": "tsc -b packages/protocol packages/chain && concurrently -k -n packages,api,web \"tsc -b packages/protocol packages/chain --watch --preserveWatchOutput\" \"npm run dev -w @myaiworld/api\" \"npm run dev -w @myaiworld/web\"",
     "typecheck": "tsc -b && tsc -p tsconfig.test.json",
-    "test": "tsc -b packages/protocol packages/chain && tsx --test packages/*/test/*.test.ts apps/api/test/*.test.ts",
+    "test": "tsc -b packages/protocol packages/chain && tsx --test packages/*/test/*.test.ts apps/*/test/*.test.ts",
     "build": "npm run typecheck && npm run build -w @myaiworld/web",
     "start": "node --env-file-if-exists=.env apps/api/dist/index.js",
     "check": "npm run build && npm test"

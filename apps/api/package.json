@@ -1,0 +1,18 @@
+{
+  "name": "@myaiworld/api",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch --env-file-if-exists=../../.env src/index.ts"
+  },
+  "dependencies": {
+    "@fastify/static": "^11.0.0",
+    "@fastify/websocket": "^11.2.0",
+    "@myaiworld/chain": "*",
+    "@myaiworld/protocol": "*",
+    "fastify": "^5.6.0"
+  },
+  "devDependencies": {
+    "@types/ws": "^8.18.0"
+  }
+}

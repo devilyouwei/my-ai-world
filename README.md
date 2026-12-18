@@ -1,20 +1,29 @@
 <h1 align="center">
-  <img src="frontend/public/logo.svg" width="38" height="38" alt="" />
-  MyAIWorld
+  <img src="frontend/public/logo.svg" width="78" align="middle" alt="" /><img src="frontend/public/wordmark.svg" width="222" align="middle" alt="My AI World" />
 </h1>
+
+![A short wooden bridge crosses a narrow river between forest and volcano villages. Snowy and tropical shores peek into opposite corners.](docs/assets/myaiworld-banner.jpg)
+
+<p align="center"><strong>AI + Blockchain + Game</strong></p>
 
 <p align="center">
   <strong>English</strong> · <a href="README.zh-Hans.md">简体中文</a> · <a href="README.zh-Hant.md">繁體中文</a> · <a href="README.ja.md">日本語</a> · <a href="README.ko.md">한국어</a>
 </p>
 
-![A short wooden bridge crosses a narrow river between forest and volcano villages. Snowy and tropical shores peek into opposite corners.](docs/assets/myaiworld-banner.jpg)
+MyAIWorld is both a fascinating thought experiment and a fun game. It aims to build a true metaverse — a digital world that mirrors real-world production, economic activity, and social governance through AI and blockchain.
 
-<p align="center"><strong>AI + Blockchain + Game</strong><br />
-Explore the frontier. Own a plot. Build what you imagine.</p>
+MyAIWorld will launch on **[Vara Network](https://vara.network/)**. Each blockchain represents a continent, and Vara will be the first. Here, players will create a world of their own. They start with no countries or borders and need no passport to explore, buy land, or gather resources. In time, residents will be able to found countries together.
 
-MyAIWorld is a shared 3D world where each blockchain represents a continent. Your journey starts on **Vara**, home to **Aurora** and **Solara**. Pick a country, get a passport, and join other players in uncovering the map one plot at a time.
+## World Philosophy
 
-Today, you can explore, claim land, and gather wood and ore on a local Vara chain. Smart contracts record who owns each plot and how much of each resource remains. Our next goal is to let you describe a home or a piece of furniture, review an AI-generated blueprint, and build it with materials you gathered.
+- **AI Drives Development** — The entire project is developed by AI (OpenAI Codex).
+- **Blockchain Provides the World's Infrastructure** — The economy, asset ownership, transaction settlement, and social governance are built on decentralized blockchain networks.
+- **AI Powers Production** — All resources and assets in the world are created by AI. Players can design and customize their own digital assets using natural language.
+- **Humans Design and Decide** — Developers design the rules of the world, while players decide how to live, create, and trade. Humans provide imagination and judgment. AI handles production and execution.
+
+**Humans define the world. AI creates it. Blockchain governs it.**
+
+**Playable today on local Vara DEV.** The [Unclaimed Lands](http://127.0.0.1:5173/vara) have no national government. Individual plots can still be privately owned. The four principles above describe our vision for the full game.
 
 ## Quick start
 
@@ -33,16 +42,16 @@ The first run downloads [Gear 2.2.1](https://github.com/gear-tech/gear/releases/
 
 Leave this terminal running. Open [Vara](http://127.0.0.1:5173/vara) and check for **Vara DEV** and **TVARA**. If startup fails, check that ports 5173, 3001, and 9944 are available.
 
-### 2. Deploy the game contracts
+### 2. Deploy the genesis contract
 
 In a second terminal, run these commands from the repository root on a fresh chain or after changing contracts.
 
 ```sh
 rustup target add wasm32v1-none
-npm run vara:deploy
+npm run vara:genesis
 ```
 
-The deployment script builds the passport, land, and gathering contracts and reuses matching deployments. Visit [Aurora](http://127.0.0.1:5173/vara/aurora) or [Solara](http://127.0.0.1:5173/vara/solara) to browse revealed plots as a guest.
+This builds or reuses the [Wilderness program](blockchain/vara/contracts/genesis/README.md) for the whole continent. Open [Unclaimed Lands](http://127.0.0.1:5173/vara) and look for 12 origins. You can browse as a guest. The old Aurora and Solara programs have separate inventories and ownership records. They are not required for this world.
 
 ### 3. Fund a player and sign in
 
@@ -52,39 +61,37 @@ Connect a Vara-compatible browser wallet that supports message and transaction s
 npm run vara:fund -- YOUR_PUBLIC_ADDRESS
 ```
 
-Sign the free login message, then choose a country and apply for a passport. Your first passport registers your character. Keep enough TVARA for network fees.
+Sign the free login message. Your wallet address identifies you on this chain. You can buy an available starting plot immediately or explore from its edge. Each transaction requires a separate signature. Leave room for network fees and the minimum balance.
 
 Press **Ctrl+C** in the first terminal to stop the services. Chain data persists in `blockchain/vara/.local/`. Run `npm run dev` to return to the same world.
 
-## Implemented features
+## How to play on Vara DEV
 
-### Continents and countries
+### Find a starting point
 
-The [world map](http://127.0.0.1:5173/) opens onto Vara. Aurora and Solara each maintain their own passports, land titles, and inventories. A passport from Aurora lets you explore Aurora. You can still visit Solara as a guest.
+Open [the world map](http://127.0.0.1:5173/), enter Vara, and choose an origin. **Floating lands** groups revealed plots for browsing. **Full map** shows their actual coordinates. Zoom in and select a plot to inspect it, or choose a `+` along the frontier to explore.
 
-Each country starts with **109 public plots** and **248 undiscovered plots** on a 21 × 17 grid. Everyone can inspect revealed terrain and remaining resources. The map keeps undiscovered resources hidden.
+The first area spans 256 × 256 plots. Each of 12 randomly placed origins reveals a 3 × 3 patch, so **108 plots** start out for sale. The contract opens more regions as players explore. Land and resources have fixed limits across the continent.
 
-### Passports
+### Explore, then decide whether to buy
 
-Choose an animal portrait, a character name, and an optional public message. Review the details before signing. Each wallet can hold one non-transferable [passport](blockchain/vara/contracts/README.md) per country. Your first passport sets your birthplace and birthday on that chain.
+**If you discover a plot for sale, you get the first chance to buy it. Ownership starts when the purchase is confirmed.** Public land stays open to everyone. The following values apply to the [local DEV contract](blockchain/vara/contracts/genesis/README.md) only. Network fees are separate.
 
-### Exploration and land
-
-Select **1–4 plots** that share an edge with revealed territory. The first valid entry opens a 12-block round. If several players choose the same plot, the [land contract](blockchain/vara/contracts/land/README.md) picks one explorer for that plot when the round closes.
-
-| Local DEV action | Cost in TVARA, plus network fees |
+| Action | Rules on local DEV |
 | --- | --- |
-| Get a passport | 10 per country |
-| Enter an exploration round | 10 upfront per plot |
-| Discover private land | Keep the title for the full 10 |
-| Discover public land | Pay 2 and receive 8 back |
-| Lose a contested plot | Receive the full 10 back |
+| Explore | Select 1–4 plots. Each must share an edge with previously revealed land. Pay 0.01 TVARA per plot upfront. |
+| Settle a round | The first entry starts an 8-block window. Up to 8 accounts can enter once each. Each plot has one discoverer. Other entrants get that plot’s fee back. |
+| Buy land | A newly discovered plot for sale is reserved for its discoverer for 200 blocks. After that, anyone can buy it. Starting plots are open immediately. |
+| Confirm a purchase | Pay 1 TVARA per plot for 1–4 plots. The entire purchase succeeds or the payment is refunded. Skipping a purchase does not refund a successful discovery. |
 
-Open **My Land** to locate your plots. The preview highlights connected holdings while preserving gaps and separate titles. You can leave during settlement and check your latest result when you return.
+**My land** lists your holdings and purchase rights. After reconnecting, check the latest receipt before resubmitting. The contract locks all exploration fees and half of first-sale proceeds for a future burn. The other half goes to the project. **No tokens are burned in DEV.**
 
-### Gathering and inventory
+### Visit, gather, and prepare land
 
-Gather **1–10 units** of wood or ore per transaction. Public plots are open to everyone. Private owners can set their share of the harvest or close a plot to visitors. The [gathering contract](blockchain/vara/contracts/gather/src/lib.rs) tracks supplies and inventory by country and wallet. Depleted deposits stay empty.
+Choose **Enter plot** on a revealed plot. Switch between the overview and third-person walking, inspect neighboring land, and select a tree or ore deposit. You can share a plot using its coordinates at `/vara/land/<x>/<z>`.
+
+- **Gather.** Collect one unit of wood or ore per action on public land or your own plots. Unsold land is off limits. Resources are finite, and your inventory follows your wallet across Vara.
+- **Prepare land.** Spend 2 wood and 1 ore to prepare an owned plot at elevation 1–3. Each plot can be prepared once. Building on it is a future feature.
 
 ### Custom designs · offline prototype
 
@@ -92,10 +99,23 @@ Run `node docs/notes/blueprint-demo.mjs` to try the [blueprint prototype](docs/n
 
 ## Planned features
 
-- **AI-assisted building.** Describe a project such as a [courtyard estate](docs/requirements/estate-example.md), preview the layout on your land, check placement and material costs, and sign to build. [Building design](docs/requirements/phase-b-building.md)
-- **Player-designed objects.** Create reusable furniture, rooms, and structures. Place multiple copies, customize individual pieces, and share public blueprints through [player-run world nodes](docs/notes/neighborhood.md).
-- **Trade and ownership transfers.** Exchange resources, sell finished goods, and transfer land with its buildings. [Economy design](docs/requirements/economy.md)
-- **A wider world.** Synchronize player characters, enable gameplay on public networks, and open additional continents. Ethereum and BSC are currently placeholders.
+### From settlements to countries
+
+- **[Founding a country](docs/requirements/founding.md).** Residents will be able to sign a charter together. Founding a country changes jurisdiction while preserving existing titles and resource limits. The requirements for founding are still under review.
+- **[Passports and citizenship](docs/requirements/world-passport.md).** Each country will issue its own passports and currency and manage its treasury. A passport will let you represent a country in territorial expansion. Independent exploration will remain open to everyone.
+- **[Governance](docs/requirements/fiscal-governance.md).** In democratic countries, eligible citizens will vote on taxes and presidential pay. Voting will require a stake and a valid passport held for a minimum period. Thresholds are still under review.
+- **[A persistent world](docs/requirements/continent.md).** The goal is a world that never resets, with verifiable terrain and resource limits fixed at genesis. Public gameplay and additional continents such as Ethereum and BSC are still ahead.
+
+### Building and trade
+
+- **[AI construction](docs/requirements/phase-b-building.md).** Describe a house, room, or piece of furniture. Preview the blueprint across adjoining plots, check material costs, and sign to build. Reusable designs can be shared through [player-run nodes](docs/notes/neighborhood.md).
+- **[Trade and ownership](docs/requirements/phase-a-world.md).** Sell resources and finished goods. Permanent structures transfer with the land. Movable items retain their own ownership records.
+
+### [The player economy](docs/requirements/economy.md)
+
+AI inference tokens measure the work of generating a design. Players will pay for AI services, construction, and goods in national currencies, without buying separate AI credits. For example, you could design a table, build it with wood you gathered, and sell it to fund another project.
+
+On Vara, the native token will pay for passports, exploration, and network fees. The design calls for burning the entire **0.01 VARA** fee for each newly revealed plot. A country’s passport revenue, government land sales, and taxes will go to its treasury.
 
 ## Developer guide
 
@@ -104,7 +124,8 @@ Run `node docs/notes/blueprint-demo.mjs` to try the [blueprint prototype](docs/n
 | `npm test` | Run the offline test suite without a node |
 | `npm run check` | Type-check, build, and run offline tests |
 | `npm run vara:node` | Keep a local node running across app restarts |
-| `npm run vara:contract` | Test Rust contracts and generate SDK bindings |
+| `npm run vara:contract -- --genesis` | Test the genesis contract and generate SDK bindings |
+| `npm run vara:genesis:test` | Test exploration, purchases, and gathering on an isolated instance on a running local chain |
 | `npm run build` then `npm start` | Serve the built app and API on [port 3001](http://127.0.0.1:3001/) |
 
 Use [API health](http://127.0.0.1:3001/api/health) to check the backend and [Vara status](http://127.0.0.1:3001/api/networks/vara) to inspect the connected chain. Public testnet and mainnet support network checks and navigation only. See the [network setup guide](docs/development/vara.md) and [environment example](.env.example) for RPC settings and local contract tests.
@@ -113,7 +134,7 @@ The [React and Babylon.js client](frontend) connects to the [Fastify API](backen
 
 ## Acknowledgments
 
-Special thanks to the [Vara Network](https://vara.network/) team and community for the network that powers our first continent. The [Gear node and runtime](https://github.com/gear-tech/gear) let us run a complete local chain and test passports, land titles, and gathering together.
+Special thanks to the [Vara Network](https://vara.network/) team and community for the network behind our first continent. The [Gear node and runtime](https://github.com/gear-tech/gear) let us run a complete local chain and test the journey from discovering a plot to preparing it for construction.
 
 ## License
 

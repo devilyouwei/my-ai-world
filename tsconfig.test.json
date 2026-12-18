@@ -6,9 +6,11 @@
   },
   "include": [
     "packages/protocol/test/**/*.ts",
+    "packages/game-core/test/**/*.ts",
     "blockchain/vara/test/**/*.ts",
     "backend/test/**/*.ts",
     "frontend/test/**/*.ts",
+    "world-node/test/**/*.ts",
     "frontend/vite.config.ts"
   ]
 }

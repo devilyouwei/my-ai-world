@@ -13,15 +13,19 @@
     "frontend"
   ],
   "scripts": {
-    "dev": "tsc -b packages/protocol blockchain/vara && node --env-file-if-exists=.env scripts/run.mjs dev",
+    "dev": "tsc -b packages/protocol packages/game-core blockchain/vara && node --env-file-if-exists=.env scripts/run.mjs dev",
     "typecheck": "tsc -b && tsc -p tsconfig.test.json",
-    "test": "tsc -b packages/protocol blockchain/vara && tsx --test packages/*/test/*.test.ts blockchain/*/test/*.test.ts frontend/test/*.test.ts backend/test/*.test.ts",
+    "test": "tsc -b packages/protocol packages/game-core blockchain/vara && tsx --test packages/*/test/*.test.ts blockchain/*/test/*.test.ts frontend/test/*.test.ts backend/test/*.test.ts world-node/test/*.test.ts",
     "build": "npm run typecheck && npm run build -w @myaiworld/web",
     "start": "node --env-file-if-exists=.env scripts/run.mjs start",
     "check": "npm run build && npm test",
-    "vara:local": "tsc -b packages/protocol blockchain/vara && node --env-file-if-exists=.env scripts/run.mjs smoke",
-    "vara:install": "node blockchain/vara/scripts/gear.mjs",
-    "vara:node": "tsc -b packages/protocol blockchain/vara && node --env-file-if-exists=.env scripts/run.mjs node"
+    "vara:local": "tsc -b packages/protocol packages/game-core blockchain/vara && node --env-file-if-exists=.env scripts/run.mjs smoke",
+    "vara:install": "node blockchain/vara/node/gear.mjs",
+    "vara:node": "tsc -b packages/protocol packages/game-core blockchain/vara && node --env-file-if-exists=.env scripts/run.mjs node",
+    "vara:deploy": "tsc -b packages/protocol && npm run deploy -w @myaiworld/vara --",
+    "vara:passport": "tsc -b packages/protocol && npm run passport -w @myaiworld/vara --",
+    "vara:fund": "tsc -b packages/protocol && npm run fund -w @myaiworld/vara --",
+    "vara:contract": "npm run contract -w @myaiworld/vara --"
   },
   "devDependencies": {
     "@types/node": "^24.0.0",

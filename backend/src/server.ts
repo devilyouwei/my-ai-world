@@ -17,7 +17,13 @@ export async function createServer(
   await registerAuth(app, config.identity, options)
   await app.register(websocket, { options: { maxPayload: 1024 } })
   app.get('/api/health', () => ({ ok: true, service: 'myaiworld' }))
-  app.get('/api/world', () => world)
+  const solara = createWorld(config.environment, config.symbol, reader.network, 'solara')
+  app.get<{ Querystring: { country?: string } }>('/api/world', (req, reply) => {
+    const id = req.query.country ?? 'aurora'
+    if (id === 'aurora') return world
+    if (id === 'solara' && reader.network === 'vara') return solara
+    return reply.code(404).send({ error: 'UNKNOWN_COUNTRY' })
+  })
   // Share one read per interval. Failure is reported separately from game health.
   let expires = 0
   let pending: ReturnType<ChainReader['status']> | undefined

@@ -5,6 +5,9 @@
       "path": "packages/protocol"
     },
     {
+      "path": "packages/game-core"
+    },
+    {
       "path": "blockchain/vara"
     },
     {

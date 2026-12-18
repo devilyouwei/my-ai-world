@@ -1,7 +1,8 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { createServer } from '../src/server.js'
-import { frontierOf, type World } from '@myaiworld/protocol'
+import type { World } from '@myaiworld/protocol'
+import { frontierOf } from '@myaiworld/game-core'
 test('chain failure is isolated and cached; map contains the shared frontier', async (t) => {
   let calls = 0
   const app = await createServer({
@@ -25,6 +26,11 @@ test('chain failure is isolated and cached; map contains the shared frontier', a
   const world = (await app.inject('/api/world')).json<World>()
   assert.equal(world.mode, 'preview')
   assert.deepEqual(world.frontier, frontierOf(world.explored))
+  const solara = (await app.inject('/api/world?country=solara')).json<World>()
+  assert.equal(solara.country.token, 'SOLA')
+  assert.notDeepEqual(world.explored, solara.explored)
+  assert.deepEqual(solara.frontier, frontierOf(solara.explored))
+  assert.equal((await app.inject('/api/world?country=unknown')).statusCode, 404)
 })
 test('WS broadcasts the number of sessions on join and leave', { timeout: 5000 }, async (t) => {
   const app = await createServer()

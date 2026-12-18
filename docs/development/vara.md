@@ -1,6 +1,6 @@
 # Vara 开发与切网步骤
 
-[返回项目首页](../../README.md) · [配置示例](../../.env.example) · [网络与创世哈希](../../blockchain/vara/src/config.ts)
+[返回项目首页](../../README.md) · [配置示例](../../.env.example) · [网络与创世哈希](../../blockchain/vara/sdk/config.ts)
 
 日常开发使用 dev。功能在本机验证通过后，用 test 执行公共网络联调。完成测试后才进入 main 发布阶段。三个环境的账户余额、合约地址、区块和交易记录分别管理。相同的钱包地址可以出现在不同网络，切换环境不会迁移资产。
 
@@ -23,7 +23,7 @@ npm run dev
 3. 修改代码后运行 `npm run check`。该命令和 `npm test` 保持离线，便于 CI 运行。需要验证真实本地签名和出块时，执行下一节的测试。
 4. 按 Ctrl+C 停止。脚本只关闭自己启动的节点。要让节点跨多次前后端重启持续出块，可先在独立终端执行 `npm run vara:node`，再从另一个终端启动项目。最后在节点终端按 Ctrl+C。
 
-[节点脚本](../../blockchain/vara/scripts/gear.mjs)把 Gear 的数据目录固定为 `blockchain/vara/.local/data/`，使用回环地址、安全 RPC 方法、禁用遥测和自动发现。HTTP 和 WebSocket 共用 9944 端口。节点数据库和密钥与应用源码隔离，整个 `blockchain/vara/.local/` 不进入 Git 或前端构建。若需备份，先停止节点再复制数据目录。需要全新链时先移走数据目录并妥善保存，下次启动会重新创世。开发节点使用公开开发账户，仅供本机测试。
+[节点脚本](../../blockchain/vara/node/gear.mjs)把 Gear 的数据目录固定为 `blockchain/vara/.local/data/`，使用回环地址、安全 RPC 方法、禁用遥测和自动发现。HTTP 和 WebSocket 共用 9944 端口。节点数据库和密钥与应用源码隔离，整个 `blockchain/vara/.local/` 不进入 Git 或前端构建。若需备份，先停止节点再复制数据目录。需要全新链时先移走数据目录并妥善保存，下次启动会重新创世。开发节点使用公开开发账户，仅供本机测试。
 
 ## 3. 可选的本地签名验证
 
@@ -51,3 +51,20 @@ npm run vara:local
 构建产物首次运行前执行 `npm run build`。频繁使用同一环境时，可设置 `.env` 中的 `VARA_NETWORK` 后重新启动。切回日常开发时恢复 `dev`。test 和 main 均不会安装或启动本机节点，也不会读取本地签名文件。切网只改变读取和校验的链，登录使用链下消息签名，当前没有公开网络交易签名或部署命令。
 
 公共网络使用 HTTPS JSON-RPC，须支持批量查询。2026-12-18 实测原测试网域名 `testnet.vara.network` 无法解析。如果获得可用且可信的同链节点，可在 `.env` 设置 `VARA_TEST_RPC_URL`。主网对应 `VARA_MAIN_RPC_URL`。切换服务商仍校验该环境固定的创世哈希、币种和精度。遇到 DNS 故障、错误创世哈希或不匹配的币种时，启动失败且不会自动切到其他网络。运行期间断线时，状态接口返回 503，沙盘保留模拟功能。
+
+## 5. 本机护照合约
+
+日常运行已有部署只需要 Node 和本机链。新建链或修改合约时，准备稳定版 Rust、Cargo 与 `wasm32v1-none` 目标。本机验证使用 Rust 1.100.1。通过 rustup 安装时可执行 `rustup target add wasm32v1-none`。构建脚本优先使用项目内可选的 `blockchain/vara/.local/cargo` 和 `.local/rustup`，也支持系统 PATH 中的 Cargo。依赖版本由 [Cargo.lock](../../blockchain/vara/contracts/Cargo.lock) 锁定。
+
+在仓库根目录运行 `npm run dev`，保持节点在线。另开一个终端执行以下命令，确认该终端使用默认 dev 配置。
+
+```sh
+npm run vara:deploy
+npm run vara:passport
+```
+
+第一条命令执行 Rust 测试，编译合约，部署或校验已有程序，并更新开发 SDK。第二条使用临时密钥向 Alice 领取开发币，实际签发两国护照并核对三个收款账户的余额变化。测试还提交重复购买、错误金额、无效国家和非法昵称，检查拒绝后仅产生网络费。测试期间请勿并行向这三个账户转账。整组交易需等待多个区块最终确认。
+
+前端使用 [本机开发地址](http://127.0.0.1:5173/) 和支持消息及交易签名的 Vara 钱包。账户不足时，运行 `npm run vara:fund -- <钱包公开地址>`，把占位符替换成地址。每次增加 50 TVARA。部署、回归与补款均使用内置开发账户，均不读取个人助记词，也不支持公共网络。
+
+在“国家护照”中先确认资料公开，再核对每本 10 TVARA、8 与 2 的分成和预计网络费。余额还要覆盖燃料预留及最低保留余额。拒签不发交易。已广播的交易不会因关闭页面而取消，返回后应先重新查验。若未读到合约，检查浏览器地址、节点、本机部署和 [SDK 程序地址](../../blockchain/vara/sdk/deployment.ts) 是否一致。更多细节见[合约说明](../../blockchain/vara/contracts/README.md)。

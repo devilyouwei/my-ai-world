@@ -9,7 +9,7 @@ await runWithNetwork(task, options, {
     '-k',
     '-n',
     'packages,api,web',
-    'tsc -b packages/protocol blockchain/vara --watch --preserveWatchOutput',
+    'tsc -b packages/protocol packages/game-core blockchain/vara --watch --preserveWatchOutput',
     'npm run dev -w @myaiworld/api',
     'npm run dev -w @myaiworld/web',
   ],

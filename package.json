@@ -27,6 +27,7 @@
     "vara:fund": "tsc -b packages/protocol && npm run fund -w @myaiworld/vara --",
     "vara:contract": "npm run contract -w @myaiworld/vara --",
     "vara:land": "tsc -b packages/protocol && npm run land -w @myaiworld/vara --",
+    "vara:gather": "tsc -b packages/protocol && npm run gather -w @myaiworld/vara --",
     "vara:expire": "tsc -b packages/protocol && npm run expire -w @myaiworld/vara --"
   },
   "devDependencies": {

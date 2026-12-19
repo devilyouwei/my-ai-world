@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="zh-Hans">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no" />
+  <title>Vara · 大陆推演</title>
+  <link rel="stylesheet" href="./atlas.css" />
+  <canvas id="map" aria-label="Vara 大陆模拟地图"></canvas>
+  <header>
+    <img src="/logo.svg" />
+    <div><strong>Vara 大陆</strong><small>MY AI WORLD　 /　 沙盘模拟</small></div>
+  </header>
+  <section id="stats">
+    <small>已探索地块</small><b id="count"></b>
+    <div><i id="progress"></i></div>
+    <span id="ratio"></span>
+  </section>
+  <aside id="detail" hidden>
+    <button id="close" aria-label="关闭">×</button>
+    <small>局部地形　 /　 3D</small>
+    <h2 id="biome"></h2>
+    <canvas id="model" width="720" height="510"></canvas>
+    <footer><code id="coord"></code><span id="known"></span></footer>
+  </aside>
+  <nav>
+    <button id="home" title="回到大陆" aria-label="回到大陆">⌖</button
+    ><button id="plus" aria-label="放大">＋</button><button id="minus" aria-label="缩小">−</button>
+  </nav>
+  <article>
+    <div id="tip" role="status"></div>
+    <div class="controls">
+      <button data-step="0">创世</button><button data-step="1">聚落相连</button
+      ><button data-step="2">向外开拓</button><button data-step="3">达到上限</button
+      ><button id="play" aria-label="自动推演">▶</button>
+    </div>
+  </article>
+  <div id="scale"></div>
+  <script type="module" src="./atlas.js"></script>
+</html>

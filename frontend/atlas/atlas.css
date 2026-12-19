@@ -1,0 +1,289 @@
+* {
+  box-sizing: border-box;
+  user-select: none;
+}
+body {
+  margin: 0;
+  background: #061525;
+  color: #efffff;
+  font:
+    14px -apple-system,
+    BlinkMacSystemFont,
+    'PingFang SC',
+    sans-serif;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+#map {
+  width: 100%;
+  height: 100%;
+  position: fixed;
+  touch-action: none;
+  cursor: grab;
+}
+#map:active {
+  cursor: grabbing;
+}
+header,
+section,
+aside,
+article,
+nav,
+#scale {
+  position: fixed;
+}
+header,
+section,
+#scale {
+  pointer-events: none;
+  text-shadow: 0 2px 8px #04111c;
+}
+header {
+  left: 3vw;
+  top: 30px;
+  display: flex;
+  align-items: center;
+  gap: 13px;
+}
+header img {
+  width: 50px;
+}
+strong {
+  font-size: 24px;
+  letter-spacing: 1px;
+}
+small {
+  display: block;
+  color: #8cdfd8;
+  font: bold 10px monospace;
+  letter-spacing: 1.5px;
+  margin-top: 4px;
+}
+section {
+  top: 118px;
+  left: calc(3vw + 6px);
+  padding-left: 14px;
+  border-left: 2px solid #6debcc;
+}
+section b {
+  display: block;
+  font: 500 25px monospace;
+  margin: 4px 0 8px;
+}
+section div {
+  width: 132px;
+  height: 3px;
+  background: #bce0fa33;
+}
+i {
+  display: block;
+  height: 100%;
+  background: #79fbd2;
+  box-shadow: 0 0 9px #4cfed4;
+}
+section span,
+#scale {
+  display: block;
+  margin-top: 8px;
+  color: #c0dbe8;
+  font: 12px monospace;
+}
+nav,
+aside,
+.controls,
+#tip {
+  background: linear-gradient(145deg, #123548ed, #041827ed);
+  border: 1px solid #85ccdc50;
+  box-shadow:
+    0 12px 48px #0005,
+    inset 0 1px #fff1;
+  backdrop-filter: blur(14px);
+  border-radius: 20px;
+  padding: 6px;
+}
+nav {
+  right: 3vw;
+  bottom: 42px;
+  display: grid;
+  gap: 4px;
+}
+button {
+  cursor: pointer;
+  border: 0;
+  border-radius: 14px;
+  background: none;
+  color: #d3edf5;
+  font-size: 14px;
+  font-family: inherit;
+  height: 40px;
+  padding: 0 18px;
+  transition: 0.22s;
+}
+button:hover {
+  background: #83dfef24;
+  color: white;
+}
+button.active {
+  background: #83f5d4;
+  color: #042d35;
+  font-weight: 700;
+  box-shadow: 0 0 18px #5effcc30;
+}
+nav button,
+#play,
+#close {
+  padding: 0;
+  width: 40px;
+  font-size: 21px;
+}
+#play {
+  color: #87f3d2;
+  font-size: 15px;
+}
+article {
+  bottom: 32px;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  pointer-events: none;
+}
+.controls {
+  display: flex;
+  pointer-events: auto;
+  gap: 3px;
+}
+#tip {
+  font-size: 13px;
+  padding: 9px 18px;
+  color: #ddf2fa;
+  text-align: center;
+}
+aside {
+  right: 3vw;
+  top: 30px;
+  width: min(340px, 34vw);
+  padding: 20px 22px 15px;
+  border-radius: 24px;
+  background: radial-gradient(ellipse at 50% 55%, #28546e99, transparent 72%), #071e2ef0;
+  border-top-color: #7de4d999;
+}
+#close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+}
+h2 {
+  font-size: 18px;
+  margin: 6px 0 0;
+}
+#model {
+  display: block;
+  width: 100%;
+  touch-action: none;
+  cursor: ew-resize;
+  filter: drop-shadow(0 14px 10px #00101c88);
+}
+footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-top: 1px solid #d4fffa24;
+  padding-top: 12px;
+  font-size: 12px;
+  color: #b2d6e1;
+}
+code {
+  color: #89f5d8;
+}
+#scale {
+  left: 3vw;
+  bottom: 42px;
+  border-bottom: 2px solid #c3eff6;
+  padding: 5px 0;
+}
+@media (max-width: 740px), (max-height: 550px) {
+  header {
+    top: 16px;
+    left: 14px;
+    gap: 6px;
+  }
+  header img {
+    width: 32px;
+  }
+  strong {
+    font-size: 17px;
+  }
+  small {
+    font-size: 9px;
+    letter-spacing: 0;
+  }
+  section {
+    top: 74px;
+    left: 18px;
+    padding-left: 8px;
+  }
+  section div {
+    width: 88px;
+  }
+  section b {
+    font-size: 18px;
+  }
+  section span {
+    font-size: 10px;
+  }
+  aside {
+    top: 12px;
+    right: 10px;
+    width: min(52vw, 230px);
+    padding: 10px;
+    border-radius: 15px;
+  }
+  footer {
+    font-size: 10px;
+    padding-top: 7px;
+  }
+  h2 {
+    font-size: 14px;
+  }
+  #close {
+    top: 2px;
+    right: 3px;
+  }
+  article {
+    bottom: 16px;
+    gap: 9px;
+  }
+  button {
+    font-size: 12px;
+    padding: 0 2vw;
+    height: 36px;
+  }
+  #tip {
+    font-size: 11px;
+    padding: 8px 10px;
+  }
+  nav {
+    bottom: 124px;
+    right: 10px;
+  }
+  #scale {
+    bottom: 130px;
+    left: 12px;
+  }
+  nav button,
+  #play {
+    width: 30px;
+  }
+  .controls {
+    gap: 0;
+    padding: 4px;
+  }
+}
+#tip button {
+  pointer-events: auto;
+  height: 28px;
+  padding-inline: 12px;
+}

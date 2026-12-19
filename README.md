@@ -4,19 +4,19 @@
 
 ![A short wooden bridge crosses a narrow river between forest and volcano villages. Snowy and tropical shores peek into opposite corners.](docs/assets/myaiworld-banner.jpg)
 
-<p align="center"><strong>AI + Blockchain + Game</strong></p>
+<p align="center"><em>Let AI build the World on Blockchain.</em></p>
 
 <p align="center">
   <strong>English</strong> · <a href="README.zh-Hans.md">简体中文</a> · <a href="README.zh-Hant.md">繁體中文</a> · <a href="README.ja.md">日本語</a> · <a href="README.ko.md">한국어</a>
 </p>
 
-MyAIWorld is both a fascinating thought experiment and a fun game. It aims to build a true metaverse — a digital world that mirrors real-world production, economic activity, and social governance through AI and blockchain.
+**MyAIWorld** is both a fascinating thought experiment and a fun game. It aims to build a true metaverse — a digital world that mirrors real-world production, economic activity, and social governance through AI and blockchain.
 
-MyAIWorld will launch on **[Vara Network](https://vara.network/)**. Each blockchain represents a continent, and Vara will be the first. Here, players will create a world of their own. They start with no countries or borders and need no passport to explore, buy land, or gather resources. In time, residents will be able to found countries together.
+**MyAIWorld** will launch on **[Vara Network](https://vara.network/)**. Each blockchain represents a continent, and **Vara** will be the first. Here, players will create a world of their own. They start with no countries or borders and need no passport to explore, buy land, or gather resources. In time, residents will be able to found countries together.
 
 ## World Philosophy
 
-- **AI Drives Development** — The entire project is developed by AI (OpenAI Codex).
+- **AI Drives Development** — The entire project is developed by AI (**OpenAI Codex**).
 - **Blockchain Provides the World's Infrastructure** — The economy, asset ownership, transaction settlement, and social governance are built on decentralized blockchain networks.
 - **AI Powers Production** — All resources and assets in the world are created by AI. Players can design and customize their own digital assets using natural language.
 - **Humans Design and Decide** — Developers design the rules of the world, while players decide how to live, create, and trade. Humans provide imagination and judgment. AI handles production and execution.
@@ -61,7 +61,9 @@ Connect a Vara-compatible browser wallet that supports message and transaction s
 npm run vara:fund -- YOUR_PUBLIC_ADDRESS
 ```
 
-Sign the free login message. Your wallet address identifies you on this chain. You can buy an available starting plot immediately or explore from its edge. Each transaction requires a separate signature. Leave room for network fees and the minimum balance.
+Sign the free login message. Your wallet address identifies you on this chain. Register your character on any explored plain, including private land, for a one-time 1 TVARA birth fee before buying or exploring. Your birthplace is permanent. Each transaction requires a separate signature. Leave room for network fees and the minimum balance.
+
+The sender deposits 1 TVARA to transfer a character. The fee settles on acceptance and returns in full on cancellation, refusal or expiry. The project receives half of each successful birth or transfer fee. The other half is locked in a contract without withdrawals.
 
 Press **Ctrl+C** in the first terminal to stop the services. Chain data persists in `blockchain/vara/.local/`. Run `npm run dev` to return to the same world.
 
@@ -69,7 +71,7 @@ Press **Ctrl+C** in the first terminal to stop the services. Chain data persists
 
 ### Find a starting point
 
-Open [the world map](http://127.0.0.1:5173/), enter Vara, and choose an origin. **Floating lands** groups revealed plots for browsing. **Full map** shows their actual coordinates. Zoom in and select a plot to inspect it, or choose a `+` along the frontier to explore.
+Open [the world map](http://127.0.0.1:5173/), enter Vara, and choose an origin. The map shows real coordinates. Select a revealed plot for a rotatable 3D preview. Zoom in and choose a `+` along the frontier to explore.
 
 The first area spans 256 × 256 plots. Each of 12 randomly placed origins reveals a 3 × 3 patch, so **108 plots** start out for sale. The contract opens more regions as players explore. Land and resources have fixed limits across the continent.
 

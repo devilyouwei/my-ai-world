@@ -24,6 +24,7 @@
     "vara:node": "tsc -b packages/protocol packages/game-core blockchain/vara && node --env-file-if-exists=.env scripts/run.mjs node",
     "vara:genesis": "tsc -b packages/protocol && npm run genesis -w @myaiworld/vara",
     "vara:genesis:test": "tsc -b packages/protocol && npm run genesis:test -w @myaiworld/vara",
+    "vara:protocol:test": "tsc -b packages/protocol && npm run genesis:test -w @myaiworld/vara -- --fees",
     "vara:deploy": "tsc -b packages/protocol && npm run deploy -w @myaiworld/vara --",
     "vara:passport": "tsc -b packages/protocol && npm run passport -w @myaiworld/vara --",
     "vara:fund": "tsc -b packages/protocol && npm run fund -w @myaiworld/vara --",

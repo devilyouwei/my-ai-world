@@ -47,9 +47,9 @@ npm run vara:genesis
 6. 单独运行 `npm run vara:genesis:test` 在同一开发链创建随机盐的隔离实例，验证私有平地出生、山地拒绝、同地出生、重复登记、未出生购地拦截、探索、购买、分账、采集和越权拒绝，不覆盖前端部署地址。测试期间避免并发使用 Alice、Bob、Charlie、Dave。离线单测用 `npm run vara:contract -- --genesis`。
 7. 右上角居民档案内展开「转移角色与资产」。使用两个独立的 DEV 测试钱包，两边预留网络费。原钱包发起并暂付 1 TVARA，目标钱包在同一大陆核对后签收。签收时项目方与黑洞锁存各分 0.5 TVARA，撤销、拒收或到期退回 1 TVARA，网络费另计。刷新两端，核对当前钱包、出生签名人、地块和库存。隔离回归也会测试过户、锁定、错签与新旧持有人权限。
 
-在 blockchain/vara 内运行 `node --env-file-if-exists=../../.env scripts/genesis.mjs --smoke --fees` 可用独立实例验证出生费、转移费、首售款分账、拒收退款和双方回执。先构建合约与 SDK。
+在根目录运行 `npm run vara:protocol:test` 构建合约并在本地链用随机盐创建独立 v9 实例，验证分账、转移、更换控制人后的版本检查、采集、整备和探索结算。不会改写当前部署地址。测试使用公开 DEV 签名人，测试分成会进入同链项目账户，期间避免并行收支。
 
-DEV v8 沿用居民 schema 5。首次部署会先创建项目 Pure Proxy，等 30 个区块并核验独立否决权限。常规部署保留已有的 v8 实例。使用 `npm run vara:project -- status` 查看权限、余额和公告。详见[项目收款与密钥轮换](vara-project-control.md)。
+新部署使用 DEV v9 和居民 schema 6。SDK 按部署清单兼容 v8（schema 5）。首次部署会先创建项目 Pure Proxy，等 30 个区块并核验独立否决权限。常规部署复用已配置的 v8 或 v9 实例。v8 原程序没有新增的链上版本校验，现阶段不自动升级。使用 `npm run vara:project -- status` 查看权限、余额和公告。详见[项目收款与密钥轮换](vara-project-control.md)。
 
 旧 DEV v5（schema 3）、v6（schema 4）或 v7（schema 5，Dave 收款）仅在 108 格原始地形、未发生经济活动、最多 64 名居民、同一出生合约来源、没有过户或待签收时支持一次性开发快照导入。停用旧客户端写入后，在 blockchain/vara 内依次运行以下命令。下例适用于 schema 4。迁移前确认 SDK 中的 wildernessProgram 指向本链的旧实例。schema 3 使用 --migrate-v3，旧 Dave 版 schema 5 使用 --migrate-v5。已切换到 Pure Proxy 的实例跳过迁移。
 
@@ -64,7 +64,7 @@ npm run build
 
 DEV v5 使用新合约对，未清空节点。v4 的 Genesis 地址为 `0x59c53f885e5a833759aca302e714ffd82420655db98ffdda554122eae3723bd4`，Birth 地址为 `0x112dd671d36c1cd026b25fe55e7acb040e7af52e4363afe7335ad0a51197d9b0`。v3 的 Genesis 地址为 `0x770e7c5002f20e05f303f2d0ee35b123dcc36627455147dfd2ac99d3a70ce069`，Birth 地址为 `0x6d8734a4ae8ba77448eeef5aa9621872f55dfc41e8e4deb4f357f022ed76b6b5`。旧合约不能使用 v5 的查询解码。
 
-v8 沿用[固定格号、掩码与分批开放](../../blockchain/vara/contracts/genesis/README.md)。SDK 按同一最终高度分页读取全部已揭晓格，大规模视口加载仍待实现。地貌按揭晓轮次随机输入和相邻高度生成，未采用正式创世承诺或可验证的抗操控随机源。
+v9 沿用[固定格号、掩码与分批开放](../../blockchain/vara/contracts/genesis/README.md)。SDK 按同一最终高度分页读取全部已揭晓格，大规模视口加载仍待实现。地貌按揭晓轮次随机输入和相邻高度生成，未采用正式创世承诺或可验证的抗操控随机源。
 
 ## 3. 可选的本地签名验证
 

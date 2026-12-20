@@ -15,7 +15,7 @@
   "scripts": {
     "dev": "tsc -b packages/protocol packages/game-core blockchain/vara && node --env-file-if-exists=.env scripts/run.mjs dev",
     "typecheck": "tsc -b && tsc -p tsconfig.test.json",
-    "test": "tsc -b packages/protocol packages/game-core blockchain/vara && tsx --test packages/*/test/*.test.ts blockchain/*/test/*.test.ts frontend/test/*.test.ts backend/test/*.test.ts world-node/test/*.test.ts",
+    "test": "tsc -b packages/protocol packages/game-core blockchain/vara && tsx --test packages/*/test/*.test.ts blockchain/*/test/*.test.ts blockchain/vara/test/*.test.mjs frontend/test/*.test.ts backend/test/*.test.ts world-node/test/*.test.ts",
     "build": "npm run typecheck && npm run build -w @myaiworld/web",
     "start": "node --env-file-if-exists=.env scripts/run.mjs start",
     "check": "npm run build && npm test",
@@ -30,7 +30,9 @@
     "vara:contract": "npm run contract -w @myaiworld/vara --",
     "vara:land": "tsc -b packages/protocol && npm run land -w @myaiworld/vara --",
     "vara:gather": "tsc -b packages/protocol && npm run gather -w @myaiworld/vara --",
-    "vara:expire": "tsc -b packages/protocol && npm run expire -w @myaiworld/vara --"
+    "vara:expire": "tsc -b packages/protocol && npm run expire -w @myaiworld/vara --",
+    "vara:project": "tsc -b packages/protocol blockchain/vara && node --env-file-if-exists=.env blockchain/vara/scripts/project.mjs",
+    "vara:project:test": "tsc -b packages/protocol blockchain/vara && node blockchain/vara/scripts/project-test.mjs"
   },
   "devDependencies": {
     "@types/node": "^24.0.0",
